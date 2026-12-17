@@ -1,0 +1,7 @@
+target/
+out/
+*.iml
+.idea/*
+!.idea/encodings.xml
+!.idea/misc.xml
+/config/config.properties

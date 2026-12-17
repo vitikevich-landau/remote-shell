@@ -1,0 +1,8 @@
+RemoteShell/
+├── config.properties          ← настройки (редактируете без перекомпиляции)
+├── src/remote/
+│   ├── Config.java            ← загрузчик конфигурации
+│   ├── Protocol.java          ← протокол обмена
+│   ├── Agent.java             ← исполнитель команд
+│   ├── RelayServer.java       ← прокси с аутентификацией
+│   └── AdminClient.java       ← консоль админа

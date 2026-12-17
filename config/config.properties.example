@@ -1,0 +1,8 @@
+# Скопируйте в config.properties и задайте собственный секрет стенда.
+# Адреса ниже подходят для запуска всех трёх ролей на одной машине.
+agent.port=9001
+relay.admin.port=9000
+relay.agent.host=127.0.0.1
+admin.relay.host=127.0.0.1
+admin.relay.port=9000
+auth.secret=REPLACE_WITH_LAB_SECRET
