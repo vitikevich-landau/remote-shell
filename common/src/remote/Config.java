@@ -1,97 +1,59 @@
 package remote;
 
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.util.HexFormat;
 import java.util.Properties;
+import java.util.Set;
 
-/**
- * Читает файл config.properties из рабочего каталога процесса.
- * Классы JDK умеют читать этот формат. Настройки можно менять без сборки JAR.
- * В начале каждой программы вызывают {@link #load()}, после чего читают нужные ключи.
- */
+/** Настройки одной роли. Относительные пути считаются от каталога её config.properties. */
 public final class Config {
-    
-    // Имя файла конфигурации (должен лежать в рабочей директории при запуске)
-    private static final String CONFIG_FILE = "config.properties";
-    
-    // У каждого запущенного процесса своё хранилище настроек.
-    private static final Properties props = new Properties();
-    
-    // Приватный конструктор — класс нельзя инстанцировать
-    private Config() {}
-    
-    /**
-     * Загружает конфигурацию из файла.
-     * Вызывать ОДИН РАЗ в начале main() каждой программы.
-     * 
-     * @throws RuntimeException если файл не найден или не читается
-     */
-    public static void load() {
-        load(true);
+    private final Properties values = new Properties();
+    private final Path directory;
+
+    public Config(Path directory) throws IOException {
+        this.directory = directory;
+        try (Reader reader = Files.newBufferedReader(directory.resolve("config.properties"), StandardCharsets.UTF_8)) {
+            values.load(reader);
+        }
+        if (values.containsKey("auth.secret") || values.containsKey("agent.port")) {
+            throw new IOException("Старый формат config.properties. Создайте новый комплект через Relay --init");
+        }
     }
 
-    /** Загружает конфигурацию с возможностью отключить сообщение о загрузке. */
-    public static void load(boolean reportLoaded) {
-        // Относительный путь считается от каталога, из которого запущена Java.
-        Path path = Paths.get(CONFIG_FILE);
-        
-        // Проверяем, существует ли файл
-        if (!Files.exists(path)) {
-            throw new RuntimeException(
-                "Не найден файл конфигурации: " + CONFIG_FILE + "\n" +
-                "Создайте его в рабочей директории (рядом с .class файлами)."
-            );
-        }
-        
-        try (InputStream in = new FileInputStream(path.toFile())) {
-            props.load(in);
-            if (reportLoaded) {
-                // Клиент может отключить эту строку для чистого вывода команды в stdout.
-                System.out.println("[Config] Загружен: " + path.toAbsolutePath());
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Ошибка чтения конфига: " + e.getMessage(), e);
-        }
+    public Set<String> keys() {
+        return values.stringPropertyNames();
     }
-    
-    /**
-     * Получить строковое значение по ключу.
-     * 
-     * @param key ключ из .properties файла
-     * @return значение
-     * @throws RuntimeException если ключ не найден
-     */
-    public static String get(String key) {
-        String value = props.getProperty(key);
-        if (value == null) {
-            throw new RuntimeException("В конфиге отсутствует ключ: " + key);
+
+    public String get(String key) {
+        String value = values.getProperty(key, "").strip();
+        if (value.isEmpty()) {
+            throw new IllegalArgumentException("Задайте параметр " + key + " в config.properties");
         }
-        return value.trim();
+        return value;
     }
-    
-    /**
-     * Получить целое число по ключу.
-     */
-    public static int getInt(String key) {
-        return Integer.parseInt(get(key));
+
+    public Path file(String key) {
+        return directory.resolve(get(key));
     }
-    
-    /**
-     * Получить целое число, либо вернуть значение по умолчанию, если ключа нет.
-     */
-    public static int getInt(String key, int defaultValue) {
-        String value = props.getProperty(key);
-        if (value == null) return defaultValue;
-        try {
-            return Integer.parseInt(value.trim());
-        } catch (NumberFormatException e) {
-            // Перегрузка со значением по умолчанию сообщает о неверном числе и продолжает работу.
-            System.err.println("[Config] Некорректное число для ключа " + key + ", использую " + defaultValue);
-            return defaultValue;
+
+    public int port() {
+        int port = Integer.parseInt(get("relay.port"));
+        if (port < 1 || port > 65535) {
+            throw new IllegalArgumentException("Порт Relay должен быть в диапазоне от 1 до 65535");
         }
+        return port;
+    }
+
+    /** И токен, и его SHA-256 занимают 32 байта. Секрет в сообщение об ошибке не попадает. */
+    public byte[] credential(String key) {
+        String hex = get(key);
+        if (!hex.matches("[0-9a-fA-F]{64}")) {
+            throw new IllegalArgumentException("Ожидалось 64 шестнадцатеричных символа в " + key);
+        }
+        return HexFormat.of().parseHex(hex);
     }
 }

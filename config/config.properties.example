@@ -1,8 +1,26 @@
-# Скопируйте в config.properties и задайте собственный секрет стенда.
-# Адреса ниже подходят для запуска всех трёх ролей на одной машине.
-agent.port=9001
-relay.admin.port=9000
-relay.agent.host=127.0.0.1
-admin.relay.host=127.0.0.1
-admin.relay.port=9000
-auth.secret=REPLACE_WITH_LAB_SECRET
+# Памятка по трём разным файлам config.properties.
+# Создайте их из корня проекта после сборки, не копируйте этот файл целиком.
+# java -jar relay/target/relay-1.0-SNAPSHOT.jar --init lab 127.0.0.1 office laptop
+# Значения в угловых скобках генерируются автоматически.
+
+# lab/relay/config.properties
+relay.bind=127.0.0.1
+relay.port=9000
+tls.keystore=relay.p12
+tls.password=<пароль хранилища>
+client.token.sha256=<хеш токена клиента>
+agent.office.sha256=<хеш токена office>
+agent.laptop.sha256=<хеш токена laptop>
+
+# lab/client/config.properties
+relay.host=127.0.0.1
+relay.port=9000
+tls.certificate=relay.cer
+auth.token=<токен клиента>
+
+# lab/agents/office/config.properties
+relay.host=127.0.0.1
+relay.port=9000
+tls.certificate=relay.cer
+auth.token=<токен office>
+agent.id=office

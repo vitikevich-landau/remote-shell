@@ -5,19 +5,13 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 
 /**
- * Клиентское соединение с посредником. На запрос допускается один вызов
+ * Потоковый клиент для локального упражнения с AgentSession. На запрос допускается один вызов
  * {@link #receive(OutputStream, OutputStream)}. Другой поток может одновременно
  * передавать ввод для этого запроса.
  */
 public final class ClientSession implements AutoCloseable {
-    private static final String AUTH_PREFIX = "AUTH:";
-
     private final Socket socket;
     private final DataInputStream in;
     private final DataOutputStream out;
@@ -26,26 +20,10 @@ public final class ClientSession implements AutoCloseable {
     private boolean requestActive;
     private boolean inputEnded;
 
-    public ClientSession(String host, int port, String secret) throws IOException {
-        socket = new Socket(host, port);
-        try {
-            in = new DataInputStream(socket.getInputStream());
-            out = new DataOutputStream(socket.getOutputStream());
-            String challenge = Protocol.receive(in);
-            if (!challenge.startsWith(AUTH_PREFIX)) {
-                throw new IOException("Сервер не прислал запрос авторизации");
-            }
-            // Relay проверяет ответ на одноразовый вызов. Секрет целиком по сети не отправляется.
-            String nonce = challenge.substring(AUTH_PREFIX.length());
-            Protocol.send(out, sha256(nonce + secret));
-        } catch (IOException | RuntimeException e) {
-            try {
-                socket.close();
-            } catch (IOException closeError) {
-                e.addSuppressed(closeError);
-            }
-            throw e;
-        }
+    public ClientSession(Socket socket) throws IOException {
+        this.socket = socket;
+        in = new DataInputStream(socket.getInputStream());
+        out = new DataOutputStream(socket.getOutputStream());
     }
 
     /** Начинает очередной запрос после FINISHED по предыдущему. */
@@ -114,14 +92,5 @@ public final class ClientSession implements AutoCloseable {
         // Не декодируем каждый кадр отдельно. Терминал или файл получает исходные байты.
         stream.write(bytes);
         stream.flush();
-    }
-
-    private static String sha256(String text) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(text.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 недоступен", e);
-        }
     }
 }

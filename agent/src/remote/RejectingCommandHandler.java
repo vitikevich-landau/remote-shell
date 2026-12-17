@@ -5,8 +5,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Обработчик в рабочем JAR. Каждый запрос завершается исключением,
- * а AgentSession передаёт клиенту сообщение об отказе и код завершения.
+ * Рабочий агент вызывает этот обработчик для проверки отказа. В локальном
+ * упражнении AgentSession тот же отказ преобразуется в STDERR и FINISHED.
  */
 public final class RejectingCommandHandler implements CommandHandler {
     @Override

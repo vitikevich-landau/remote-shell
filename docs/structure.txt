@@ -1,8 +1,27 @@
 RemoteShell/
-├── config.properties          ← настройки (редактируете без перекомпиляции)
-├── src/remote/
-│   ├── Config.java            ← загрузчик конфигурации
-│   ├── Protocol.java          ← протокол обмена
-│   ├── Agent.java             ← исполнитель команд
-│   ├── RelayServer.java       ← прокси с аутентификацией
-│   └── AdminClient.java       ← консоль админа
+├── README.md                         Быстрый запуск и пример диалога
+├── config/config.properties.example  Памятка по раздельным настройкам ролей
+├── common/src/remote/
+│   ├── Config.java                   Настройки из рабочей папки
+│   ├── RelayTls.java                 Сертификат и TLS-сокеты
+│   ├── AvailabilityProtocol.java     Вход, проверка связи и отказ
+│   ├── Protocol.java                 Локальное упражнение с кадрами
+│   ├── SessionProtocol.java          События ввода и вывода в упражнении
+│   └── CommandRequest.java           Модель запроса
+├── relay/src/remote/
+│   ├── RelaySetup.java               Однократный выпуск сертификата и токенов
+│   └── RelayServer.java              Входящие TLS-подключения обеих ролей
+├── agent/src/remote/
+│   ├── Agent.java                    Исходящее подключение к Relay
+│   ├── RejectingCommandHandler.java   Штатный отказ
+│   ├── CommandHandler.java           Интерфейс обработчика
+│   ├── CommandOutput.java            Каналы вывода
+│   ├── AgentSession.java             Учебная сессия для локальных тестов
+│   └── RequestInputStream.java       Буфер ввода учебной сессии
+├── client/src/remote/
+│   ├── AdminClient.java              Консоль и выбор агента
+│   └── ClientSession.java            Потоковый клиент для локальных тестов
+├── integration/
+│   ├── src/test/java/remote/integration/   Проверки TLS, доступности и потоков
+│   └── htop/Dockerfile               Изолированный тест терминала
+└── docs/guide/README.md               Учебное руководство
