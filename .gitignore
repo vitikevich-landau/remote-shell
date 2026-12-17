@@ -4,4 +4,6 @@ out/
 .idea/*
 !.idea/encodings.xml
 !.idea/misc.xml
-/config/config.properties
+config.properties
+*.p12
+*.cer

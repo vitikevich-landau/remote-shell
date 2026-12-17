@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 /**
- * Кодирование событий сеанса после аутентификации клиента.
+ * Кодирование событий локального упражнения с байтовыми потоками.
  * В теле внешнего кадра сначала идёт тег события, затем его данные.
  */
 public final class SessionProtocol {

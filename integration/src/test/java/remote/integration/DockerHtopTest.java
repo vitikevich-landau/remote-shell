@@ -27,7 +27,7 @@ class DockerHtopTest {
 
     @Test
     @Timeout(180)
-    void realHtopUpdatesItsScreenAndReactsToKeysThroughTheRelay() throws Exception {
+    void realHtopUpdatesItsScreenAndReactsToKeysOnLoopback() throws Exception {
         buildImage();
         var htop = new HtopContainer();
         try (var session = new LoopbackSession(htop::handle); htop) {

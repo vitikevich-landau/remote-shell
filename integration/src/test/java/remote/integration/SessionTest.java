@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** Проверяет обмен через все три роли без внешних приложений или контейнеров. */
+/** Упражнения с байтовыми потоками и границами сообщений на loopback. */
 @Timeout(30)
 class SessionTest {
     @Test
